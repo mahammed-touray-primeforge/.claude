@@ -1,0 +1,8 @@
+# Personal, machine-specific Claude Code settings
+settings.local.json
+*.local.json
+*.bak
+
+# Runtime state
+.DS_Store
+*.log
