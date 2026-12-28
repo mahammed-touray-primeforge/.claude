@@ -1,6 +1,6 @@
 # Claude Code toolkit
 
-A portable `.claude/` setup for Claude Code that works in any project, whatever its stack: agents, workflow commands, skills, safety hooks, an engineering policy and context-doc templates.
+A portable `.claude/` setup for Claude Code that works in any project, whatever its stack: agents, workflow commands, skills, safety hooks (including one that keeps AI attribution out of commits and PRs), an engineering policy and context-doc templates.
 
 ## Install
 
@@ -26,9 +26,10 @@ Restart Claude Code (or run `/hooks`) after installing.
 | `skills/` | `context-docs`, `review-changes`, `write-tests`, `pr-description` |
 | `hooks/block-dangerous.sh` | Blocks: `rm -rf` on root/home/cwd, force push, `reset --hard`, `clean -f`, reading or staging secrets (`.env`, keys, keystores, credentials), anything aimed at production (clusters, AWS profiles, Spring profiles, DB hosts, or a kube context containing `prod`), `terraform apply`, DROP/TRUNCATE, `docker compose down -v`, `curl \| sh` |
 | `hooks/ask-new-package.sh` | Asks before a new dependency is added, either with a package manager (npm, pnpm, yarn, pip, cargo, go, gem, dotnet, …) or by editing a manifest (`pom.xml`, `build.gradle*`, `package.json`, `requirements.txt`, `Cargo.toml`, `go.mod`, …) |
+| `hooks/no-ai-attribution.sh` | Blocks commits, PR/issue text and reviews that contain AI attribution (`Co-Authored-By` AI trailers, "Generated with …" footers, AI vendor emails or links). Checks the command and any `-F`/`--body-file` file |
 | `policies/engineering.md` | Coding, security, critical-domain (money/auth/OTP/ledger), environment and testing rules |
 | `context/` | Stubs for `architecture.md`, `api.md`, `database.md`; `/analyze-project` or the `context-docs` skill fills them in |
-| `settings.json` | Multi-stack allowlist (git read-only; builds and tests for Node, Maven/Gradle, .NET, Python, Go, Rust), a denylist for secrets, publishing, deploys and destructive commands, and hook registration |
+| `settings.json` | Built-in commit/PR attribution turned off (`includeCoAuthoredBy`, `attribution`), a multi-stack allowlist (git read-only; builds and tests for Node, Maven/Gradle, .NET, Python, Go, Rust), a denylist for secrets, publishing, deploys and destructive commands, and hook registration |
 
 ## Customize per project
 

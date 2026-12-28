@@ -249,6 +249,7 @@ Create the `.claude/` folder with all automation files.
   hooks/
     block-dangerous.sh
     ask-new-package.sh
+    no-ai-attribution.sh
   skills/
     context-docs/SKILL.md
     review-changes/SKILL.md
@@ -272,6 +273,7 @@ Copy the safety hook scripts (they need `jq`):
 | Hook | Event | What it does |
 |------|-------|--------------|
 | `block-dangerous.sh` | `PreToolUse(Bash)` | Blocks rm -rf on root/home/cwd, force push, hard reset, reading secrets, production clusters/DBs/profiles, DROP/TRUNCATE, curl pipe to shell |
+| `no-ai-attribution.sh` | `PreToolUse(Bash)` | Blocks commits, PRs, issues and reviews that contain AI attribution |
 | `ask-new-package.sh` | `PreToolUse(Bash, Edit, Write, MultiEdit)` | Asks before installing a new package or adding a dependency to a manifest |
 
 Make hook executable:
@@ -287,7 +289,7 @@ Configure permissions based on the tech stack:
 - Allow: read, edit, git status/diff/log, version checks, declared dependency installs, build/test/run commands
 - Deny: adding new packages without approval, destructive operations (rm -rf, force push, hard reset, drop database)
 
-Register the hooks (use `$CLAUDE_PROJECT_DIR` so they resolve from any working directory):
+Turn off Claude Code's built-in commit/PR attribution with `"includeCoAuthoredBy": false` and `"attribution": {"commit": "", "pr": ""}`, and register the hooks (use `$CLAUDE_PROJECT_DIR` so they resolve from any working directory):
 
 ```json
 {
@@ -297,7 +299,8 @@ Register the hooks (use `$CLAUDE_PROJECT_DIR` so they resolve from any working d
         "matcher": "Bash",
         "hooks": [
           { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-dangerous.sh" },
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ask-new-package.sh" }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ask-new-package.sh" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-ai-attribution.sh" }
         ]
       },
       {
@@ -476,7 +479,7 @@ Present the file list and ask the user if they want to make the initial commit:
 git commit -m "feat: initial MVP with automation framework"
 ```
 
-Do NOT push — let the user decide when and where to push.
+The commit message must contain no AI references (no `Co-Authored-By` AI trailers or "Generated with …" footers). Do NOT push — let the user decide when and where to push.
 
 ---
 

@@ -317,7 +317,7 @@ Explain the `.claude/` folder:
 
 - `CLAUDE.md`, `architecture.md`, `api.md`, `database.md`, `engineering.md`
 
-**Hooks** — `block-dangerous.sh` blocks destructive, secret-reading and production-targeting commands; `ask-new-package.sh` asks before any new dependency is added
+**Hooks** — `block-dangerous.sh` blocks destructive, secret-reading and production-targeting commands; `ask-new-package.sh` asks before any new dependency is added; `no-ai-attribution.sh` blocks AI attribution in commits, PRs and reviews
 
 ---
 

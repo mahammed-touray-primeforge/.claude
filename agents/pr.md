@@ -12,6 +12,8 @@ Gather the facts yourself: the base branch is the repo's default (`git symbolic-
 
 Title: `type(scope): description` (types: feat, fix, refactor, perf, test, docs, chore, build, ci), imperative, ≤ 72 characters.
 
+No AI references: never add `Co-Authored-By` AI trailers, "Generated with …" footers, AI vendor emails or links, or mentions that AI wrote or assisted the work.
+
 Omit any section below that does not apply rather than filling it with "N/A". Do not push branches or open the PR; return the title and body only.
 
 Format:

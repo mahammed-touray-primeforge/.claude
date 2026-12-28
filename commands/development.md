@@ -240,4 +240,4 @@ Present a final summary:
 - Remaining work: anything out of scope or follow-up tasks
 - PR: ready for review
 
-Commit with `type(scope): description` messages if the user agrees. Do not push or open the PR until the user explicitly asks; then ask whether to push the branch and create the PR.
+Commit with `type(scope): description` messages if the user agrees. Commit messages, PR title and description must contain no AI references (no `Co-Authored-By` AI trailers or "Generated with …" footers). Do not push or open the PR until the user explicitly asks; then ask whether to push the branch and create the PR.

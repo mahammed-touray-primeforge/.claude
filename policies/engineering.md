@@ -63,6 +63,13 @@ Apply these whenever a change touches money movement, balances, authentication, 
 - Always test error paths, not just happy paths.
 - Test frontend components render without crashing.
 
+## Commits, PRs & Reviews
+
+- Commit messages: `type(scope): description` (feat, fix, refactor, perf, test, docs, chore, build, ci), imperative, ≤ 72 characters, with an optional body explaining why.
+- PR titles follow the same format; descriptions cover what changed, why, how to test and risks.
+- No AI references: never add `Co-Authored-By` AI trailers, "Generated with …" footers, AI vendor emails or links, or mentions that AI wrote or assisted the work. This applies to commit messages, PR titles and descriptions, review comments, issues and release notes.
+- Never push, force-push or open PRs unless asked.
+
 ## Code Review Checklist
 
 - [ ] No hardcoded secrets or credentials
@@ -74,3 +81,4 @@ Apply these whenever a change touches money movement, balances, authentication, 
 - [ ] Types are properly defined (no `any` or equivalent)
 - [ ] Money/auth/OTP changes follow the Critical Domains rules
 - [ ] Migrations are reversible or have a documented rollback
+- [ ] Commit messages and PR text contain no AI references
