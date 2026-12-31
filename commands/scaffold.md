@@ -1,3 +1,8 @@
+---
+description: Scaffold a brand-new project from an idea to a working MVP with the .claude automation framework.
+argument-hint: <what you want to build>
+---
+
 # Scaffold a New Project
 
 You are helping a user create a brand new project from scratch. Your job is to understand what they want to build, choose the right tools, scaffold everything, wire up the automation framework, and leave them with a ready-to-develop codebase.
@@ -234,6 +239,7 @@ Create the `.claude/` folder with all automation files.
     analyze-project.md
     development.md
     scaffold.md
+    tool-help.md
   context/
     architecture.md
     api.md
@@ -242,6 +248,13 @@ Create the `.claude/` folder with all automation files.
     engineering.md
   hooks/
     block-dangerous.sh
+    ask-new-package.sh
+    no-ai-attribution.sh
+  skills/
+    context-docs/SKILL.md
+    review-changes/SKILL.md
+    write-tests/SKILL.md
+    pr-description/SKILL.md
   settings.json
 ```
 
@@ -251,15 +264,17 @@ Create each agent file with the generic agent prompts (context-doc-first approac
 
 ### 6c. Copy the generic command files
 
-Create all 3 commands: `analyze-project.md` (deep analysis + onboarding), `development.md` (ticket-to-PR), and `scaffold.md` (this workflow).
+Create all 4 commands: `analyze-project.md` (deep analysis + onboarding), `development.md` (ticket-to-PR), `scaffold.md` (this workflow) and `tool-help.md` (summary of all tooling), plus the 4 skills listed above. If this toolkit's repo is available locally, run its `install.sh <project-dir>` instead of writing files by hand.
 
 ### 6d. Create the hooks folder
 
-Copy the safety hook script:
+Copy the safety hook scripts (they need `jq`):
 
 | Hook | Event | What it does |
 |------|-------|--------------|
-| `block-dangerous.sh` | `PreToolUse(Bash)` | Blocks rm -rf /, force push, DROP DATABASE, curl pipe to shell |
+| `block-dangerous.sh` | `PreToolUse(Bash)` | Blocks rm -rf on root/home/cwd, force push, hard reset, reading secrets, production clusters/DBs/profiles, DROP/TRUNCATE, curl pipe to shell |
+| `no-ai-attribution.sh` | `PreToolUse(Bash)` | Blocks commits, PRs, issues and reviews that contain AI attribution |
+| `ask-new-package.sh` | `PreToolUse(Bash, Edit, Write, MultiEdit)` | Asks before installing a new package or adding a dependency to a manifest |
 
 Make hook executable:
 
@@ -274,7 +289,7 @@ Configure permissions based on the tech stack:
 - Allow: read, edit, git status/diff/log, version checks, declared dependency installs, build/test/run commands
 - Deny: adding new packages without approval, destructive operations (rm -rf, force push, hard reset, drop database)
 
-Register the safety hook:
+Turn off Claude Code's built-in commit/PR attribution with `"includeCoAuthoredBy": false` and `"attribution": {"commit": "", "pr": ""}`, and register the hooks (use `$CLAUDE_PROJECT_DIR` so they resolve from any working directory):
 
 ```json
 {
@@ -282,12 +297,22 @@ Register the safety hook:
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": ".claude/hooks/block-dangerous.sh" }]
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-dangerous.sh" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ask-new-package.sh" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-ai-attribution.sh" }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ask-new-package.sh" }]
       }
     ]
   }
 }
 ```
+
+Add `.claude/settings.local.json` and `.env` to the project's `.gitignore`.
 
 ---
 
@@ -382,9 +407,9 @@ Explain the recommendation briefly. Do NOT set up hosting — just recommend.
 
 Since you just built the entire MVP, you know everything about the project. Generate all context docs immediately.
 
-### 10a. Generate CLAUDE.MD
+### 10a. Generate CLAUDE.md
 
-Create `CLAUDE.MD` in the project root with:
+Create `CLAUDE.md` in the project root with:
 
 - One-liner project description
 - Dependency map (every manifest with directory and install command)
@@ -446,13 +471,15 @@ git add -A
 git status
 ```
 
+Before committing, confirm no secrets are staged (`.env`, keys, keystores, credential files); unstage them and add them to `.gitignore` if they are.
+
 Present the file list and ask the user if they want to make the initial commit:
 
 ```bash
 git commit -m "feat: initial MVP with automation framework"
 ```
 
-Do NOT push — let the user decide when and where to push.
+The commit message must contain no AI references (no `Co-Authored-By` AI trailers or "Generated with …" footers). Do NOT push — let the user decide when and where to push.
 
 ---
 
@@ -493,7 +520,8 @@ Present a clear summary:
 - Features to add after MVP (from the non-goals list)
 - How to use the automation:
   - `/analyze-project` — deep codebase analysis + onboarding
-  - `/execute-ticket` (development.md) — ticket-to-PR workflow
+  - `/development` — ticket-to-PR workflow
+  - `/tool-help` — summary of every agent, command, skill, hook, policy and setting
 - Remind them: context docs are generated — all future sessions will be token-efficient
 
 **How to add a remote:**

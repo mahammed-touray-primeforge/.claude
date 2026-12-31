@@ -1,3 +1,8 @@
+---
+description: Deep codebase analysis and onboarding — produces a structured report, generates context docs and gets the project running.
+argument-hint: [subproject or focus area]
+---
+
 # Analyze Project — Deep Codebase Analysis & Onboarding
 
 You are performing a comprehensive analysis of an existing codebase. Your goal is to understand EVERYTHING about this project like a senior engineer onboarding — then produce a structured report and get the project running.
@@ -13,7 +18,7 @@ IMPORTANT — TOKEN EFFICIENCY RULES:
 
 IMPORTANT — DEPENDENCY RULES:
 
-- You MAY run dependency install commands (e.g., `npm install`, `dotnet restore`, `pip install -r requirements.txt`) and version checks automatically.
+- You MAY run dependency install commands (e.g., `npm ci`, `pnpm install`, `mvn -q dependency:resolve`, `./gradlew build`, `dotnet restore`, `pip install -r requirements.txt`) and version checks automatically.
 - You MUST ask the user for approval before installing any NEW package not already declared in the project.
 
 $ARGUMENTS
@@ -42,7 +47,7 @@ Identify every technology in the project:
 - **Frameworks**: backend, frontend, mobile, CLI — with versions
 - **Key libraries**: state management, ORM, HTTP clients, UI kits, auth, etc.
 - **Build tools**: bundlers, compilers, task runners
-- **Package managers**: npm, pip, dotnet, cargo, etc.
+- **Package managers**: npm, pnpm, yarn, Maven, Gradle, pip, dotnet, cargo, etc.
 - **Infrastructure**: Docker, cloud configs, CI/CD, message queues
 - **Testing frameworks**: unit, integration, e2e
 
@@ -120,7 +125,7 @@ For each entry point, note: file path, what it initializes, and what it connects
 
 Determine how to get the project running locally:
 
-- **Prerequisites**: required tools with versions (node, dotnet, python, docker, etc.)
+- **Prerequisites**: required tools with versions (node, java, maven/gradle, dotnet, python, docker, etc.)
 - **Install commands**: for each dependency manifest found in Step 4
 - **Environment setup**: required env vars, config files, secrets
 - **Database setup**: how to start, migrate, and seed the database
@@ -229,9 +234,9 @@ Compile all findings into a single structured report with these 8 sections:
 
 As a side effect of this analysis, create or update the project's context documentation so future sessions don't need to re-scan:
 
-### 10a. CLAUDE.MD
+### 10a. CLAUDE.md
 
-Create or update `CLAUDE.MD` with:
+Create or update `CLAUDE.md` with:
 
 - One-liner project description
 - Dependency map (every manifest with directory and install command)
@@ -273,11 +278,11 @@ For each dependency manifest found in Step 4, run the install command in the cor
 
 ### 11c. Set Up Database (if applicable)
 
-Start the database, run migrations, and seed data as described in the project.
+Start a local database (e.g. via the project's Docker Compose), run migrations and seed data as described in the project. Only ever target local or dev databases — never production.
 
 ### 11d. Set Up Environment
 
-Check for `.env.example` or similar. Explain which env vars need real values vs which work with defaults. Help create `.env` if needed.
+Check for `.env.example` or similar. Explain which env vars need real values vs which work with defaults. Never open, print or edit an existing `.env` (or keys/credentials). If one is missing, copy `.env.example` to `.env` and tell the user which values they must fill in themselves.
 
 ### 11e. Start the Project
 
@@ -293,23 +298,26 @@ Explain the `.claude/` folder:
 
 **Agents** — invoke standalone for specific tasks:
 
-- `@analyzer`: Deep codebase analysis (structure, domain, risks, quality)
-- `@documenter`: Write READMEs, reports, changelogs, onboarding docs
-- `@code-reviewer`: Thorough code review (architecture, security, performance)
-- `@tester`: Generate tests with edge cases
-- `@pr`: Generate PR descriptions
+- `analyzer`: Deep codebase analysis (structure, domain, risks, quality)
+- `documenter`: Write READMEs, reports, changelogs, onboarding docs
+- `code-reviewer`: Thorough code review (architecture, security, performance, critical domains)
+- `tester`: Generate and run tests with edge cases
+- `pr`: Generate PR titles and descriptions
 
 **Commands** — full workflows:
 
-- `/analyze-project` — This command (deep analysis + setup)
-- `/development` (`/execute-ticket`) — Ticket → code → tests → PR
-- `/scaffold` (`/build-mvp`) — New project → working MVP
+- `/analyze-project` — deep analysis + context docs + setup
+- `/development` — ticket → plan → code → tests → review → PR
+- `/scaffold` — new project → working MVP
+- `/tool-help` — summary of all agents, commands, skills, hooks, policies and settings
+
+**Skills** — `context-docs`, `review-changes`, `write-tests`, `pr-description`
 
 **Context docs** — pre-built references that eliminate re-scanning:
 
-- `CLAUDE.MD`, `architecture.md`, `api.md`, `database.md`, `engineering.md`
+- `CLAUDE.md`, `architecture.md`, `api.md`, `database.md`, `engineering.md`
 
-**Hooks** — `block-dangerous.sh` prevents destructive operations (rm -rf, force push, DROP DATABASE)
+**Hooks** — `block-dangerous.sh` blocks destructive, secret-reading and production-targeting commands; `ask-new-package.sh` asks before any new dependency is added; `no-ai-attribution.sh` blocks AI attribution in commits, PRs and reviews
 
 ---
 

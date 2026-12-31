@@ -1,3 +1,8 @@
+---
+description: Ticket-to-PR workflow — understand, plan, implement, test, review and prepare a PR.
+argument-hint: <ticket, issue number or task description>
+---
+
 # Ticket-to-PR Workflow
 
 You are executing a complete development workflow: from understanding a ticket/task to shipping a reviewed PR. Follow every step in order. Be thorough and communicate clearly at each stage.
@@ -12,11 +17,11 @@ IMPORTANT — TOKEN EFFICIENCY RULES:
 
 ### Bootstrap Context Docs (if missing)
 
-Before starting any work, check these files: `CLAUDE.MD`, `.claude/context/architecture.md`, `.claude/context/api.md`, `.claude/context/database.md`, `.claude/policies/engineering.md`.
+Before starting any work, check these files: `CLAUDE.md`, `.claude/context/architecture.md`, `.claude/context/api.md`, `.claude/context/database.md`, `.claude/policies/engineering.md`.
 
 If any are missing or empty, scan the codebase ONCE and generate them:
 
-- `CLAUDE.MD` — project description, **dependency map** (every manifest file with its directory and install command), build/run commands with correct working directories, key paths, architecture rules
+- `CLAUDE.md` — project description, **dependency map** (every manifest file with its directory and install command), build/run commands with correct working directories, key paths, architecture rules
 - `architecture.md` — tech stack, folder structure, patterns, data flow, deployment
 - `api.md` — all endpoints grouped by feature (or "No API" if none)
 - `database.md` — all entities with fields, relationships, constraints (or "No database" if none)
@@ -30,7 +35,7 @@ Tell the user: "Context docs generated. All future sessions will use these inste
 
 Once docs exist, read them in order:
 
-  1. `CLAUDE.MD` — project overview, build commands, key paths, architecture rules
+  1. `CLAUDE.md` — project overview, build commands, key paths, architecture rules
   2. `.claude/context/architecture.md` — tech stack, project structure, data flow
   3. `.claude/context/api.md` — API endpoints (if applicable)
   4. `.claude/context/database.md` — data model and relationships (if applicable)
@@ -41,7 +46,7 @@ Once docs exist, read them in order:
 
 IMPORTANT — DEPENDENCY RULES:
 
-- You MAY run declared dependency install commands (e.g., `npm install`, `dotnet restore`) and build/test commands automatically.
+- You MAY run declared dependency install commands (e.g., `npm ci`, `pnpm install`, `mvn -q test`, `./gradlew build`, `dotnet restore`) and build/test commands automatically.
 - You MUST ask the user for approval before installing any NEW package.
 - Explain why the new dependency is needed and what alternatives exist before requesting approval.
 
@@ -50,6 +55,14 @@ IMPORTANT — DEPENDENCY RULES:
 The user will provide a ticket, task description, issue number, or feature request. If they provide a GitHub issue number, read it. If they provide a description, use that directly.
 
 $ARGUMENTS
+
+---
+
+## Step 0: Prepare the Branch
+
+- Identify which repo the work belongs to (in a multi-repo workspace, each folder may be its own git repo — run git inside it).
+- Check `git status` is clean; if not, ask the user how to handle existing changes.
+- Find the base branch (`git symbolic-ref --short refs/remotes/origin/HEAD`, falling back to `main`), and create a branch from it named `<type>/<short-description>` (e.g. `fix/otp-expiry`). Never work directly on the default branch.
 
 ---
 
@@ -104,9 +117,9 @@ Execute the plan step by step. Work in this order:
 ### 4a. Database Layer (if needed)
 
 - Add/modify entity models
-- Update database context with new entities and relationships
-- Generate migration
-- Verify migration looks correct
+- Register new entities/relationships with the project's ORM or schema config
+- Create a migration with the project's migration tool (e.g. Flyway, Liquibase, EF Core, Prisma, Alembic), named descriptively
+- Verify the migration is correct and reversible (or document the rollback); never run it against production
 
 ### 4b. Backend API (if needed)
 
@@ -116,6 +129,7 @@ Execute the plan step by step. Work in this order:
 - Add input validation
 - Wire up routes/endpoints
 - Follow project’s error handling patterns
+- If the change touches money, auth, OTP, identity or ledgers, apply the Critical Domains rules in `engineering.md` (exact decimals, idempotency, locking, transactions, no sensitive logging)
 
 ### 4c. Frontend (if needed)
 
@@ -185,7 +199,7 @@ Generate a complete PR with:
 
 ### PR Title
 
-`[type] Short description` (e.g., `[feat] Add user notifications`, `[fix] Correct date calculation`)
+`type(scope): description` (e.g., `feat(notifications): add push notifications`, `fix(billing): correct date calculation`)
 
 ### PR Description
 
@@ -226,4 +240,4 @@ Present a final summary:
 - Remaining work: anything out of scope or follow-up tasks
 - PR: ready for review
 
-Ask the user if they want to push the branch and create the PR on GitHub.
+Commit with `type(scope): description` messages if the user agrees. Commit messages, PR title and description must contain no AI references (no `Co-Authored-By` AI trailers or "Generated with …" footers). Do not push or open the PR until the user explicitly asks; then ask whether to push the branch and create the PR.
